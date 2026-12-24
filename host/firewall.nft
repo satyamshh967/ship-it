@@ -1,5 +1,6 @@
-# What untrusted code may reach. Everything on Docker's default bridge (docker0) is untrusted:
-# running apps, and build steps while builds still share this machine.
+# What untrusted code may reach. Everything on a Docker bridge is untrusted: running apps, and build
+# steps while builds still share this machine. docker0 is the default bridge; Docker names all
+# others br-*, and they are covered so that no container can end up outside these rules.
 #
 # This is a separate table on purpose. Docker rewrites its own rules whenever it restarts, but it
 # never touches this one, and a drop here is final whatever Docker's rules say.
@@ -30,7 +31,7 @@ table inet shipit {
 	chain forward {
 		type filter hook forward priority filter - 10; policy accept;
 
-		iifname != "docker0" accept
+		iifname != "docker0" iifname != "br-*" accept
 		ct state established,related accept
 		meta nfproto ipv6 counter drop
 		ip daddr @blocked_v4 counter drop
@@ -42,7 +43,7 @@ table inet shipit {
 	chain input {
 		type filter hook input priority filter - 10; policy accept;
 
-		iifname != "docker0" accept
+		iifname != "docker0" iifname != "br-*" accept
 		ct state established,related accept
 		counter drop
 	}
