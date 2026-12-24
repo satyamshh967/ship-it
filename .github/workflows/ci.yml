@@ -41,10 +41,11 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Prepare the machine
-        run: sudo ./host/setup.sh
+        run: sudo ./host/setup.sh localhost
       - name: Prepare it again, which must change nothing
         run: |
           before=$(systemctl show docker -p ActiveEnterTimestamp)
           sudo ./host/setup.sh
           test "$before" = "$(systemctl show docker -p ActiveEnterTimestamp)"
       - run: make isolation
+      - run: make integration
