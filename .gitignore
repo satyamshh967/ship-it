@@ -1,0 +1,15 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build output
+/bin/
+/dist/
+node_modules/
+coverage.out
+
+# Local tools
+.claude/settings.local.json
