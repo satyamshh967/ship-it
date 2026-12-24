@@ -112,7 +112,7 @@ shared cache, or never finish.
 
 ### T5. Leaked environment variables
 
-- **Controls (phase 4; the encryption format is used from phase 1)**
+- **Controls (phase 4)**
   - AES-256-GCM, with the app and revision bound into the encryption so rows cannot be swapped.
   - The key lives in a file on the control machine, outside the database and its backups. The API
     refuses to start without it.
