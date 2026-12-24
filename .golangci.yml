@@ -1,7 +1,7 @@
 version: "2"
 
 run:
-  build-tags: [isolation]
+  build-tags: [isolation, integration]
 
 linters:
   enable:
@@ -16,7 +16,7 @@ linters:
     rules:
       # Test tooling that runs commands, listens and dials on purpose. Its cleanup must still run
       # after the test's context has ended, and the tests share one firewall.
-      - path: host/firewall_test\.go
+      - path: (host/firewall|_integration)_test\.go
         linters: [gosec, noctx, paralleltest]
 
 formatters:

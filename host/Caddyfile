@@ -1,0 +1,2 @@
+# Installed by host/setup.sh. "shipit deploy" writes one file per app to /etc/caddy/apps.
+import /etc/caddy/apps/*.caddy
