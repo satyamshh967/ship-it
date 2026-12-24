@@ -82,3 +82,17 @@ Phase 0 decisions, approved on 2026-12-24. D1 to D3 change the original brief.
 - **Why:** logs flow one way, and browsers reconnect server-sent events by themselves and say where they
   stopped. Logs are stored in chunks with a size cap and 7-day retention.
 - **At 100x:** logs would dominate the database. Move them to Loki or object storage first.
+
+## D9. A separate nftables table for untrusted traffic (phase 1)
+
+- **Choice:** our own nftables table, evaluated before Docker's rules, covering every Docker bridge.
+  Docker is not allowed to start if it fails to load.
+- **Alternatives:** Docker's `DOCKER-USER` chain; one network per app with no internet access.
+- **Why:** Docker rewrites its own chains on every start. A drop in our table is final whatever Docker's
+  rules say, and one file shows everything that is blocked.
+- **What a review caught:** the first version covered only the default bridge, so a container on any
+  other Docker network bypassed it. A test now covers that.
+- **Trade-off:** the block list has to be kept complete. Blocking by default is safer, but students'
+  apps need to reach databases and APIs we cannot list in advance.
+- **At 100x:** the limit on new connections is per container, so a busy but honest app would hit it.
+  It would have to become a per-app setting.
