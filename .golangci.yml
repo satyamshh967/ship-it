@@ -1,5 +1,8 @@
 version: "2"
 
+run:
+  build-tags: [isolation]
+
 linters:
   enable:
     - bodyclose
@@ -9,6 +12,12 @@ linters:
     - noctx
     - paralleltest
     - unconvert
+  exclusions:
+    rules:
+      # Test tooling that runs commands, listens and dials on purpose. Its cleanup must still run
+      # after the test's context has ended, and the tests share one firewall.
+      - path: host/firewall_test\.go
+        linters: [gosec, noctx, paralleltest]
 
 formatters:
   enable:
