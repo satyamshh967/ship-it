@@ -1,0 +1,13 @@
+[Unit]
+Description=ShipIt firewall for untrusted containers
+# nftables.service flushes every table when it starts, so load after it.
+After=nftables.service
+Before=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/shipit/firewall.nft
+
+[Install]
+WantedBy=multi-user.target

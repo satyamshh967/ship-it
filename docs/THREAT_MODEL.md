@@ -1,7 +1,10 @@
 # Threat model
 
-Status on 2026-12-24: **design only. No control below is built and no test has run yet.**
 Each control lists the phase that builds it. A phase is not finished until its tests pass.
+
+Status on 2026-12-24: **only network isolation is built.** Passing in CI: `T3a`, `T4a` (apps), `T4c`,
+`T8a` (apps), `T8b`, and `T4b` for Docker restarts but not yet for a reboot. Everything else below is
+still a design.
 
 ShipIt runs code written by strangers. We assume every build and every app is hostile, and that
 one of them will eventually break out of its container. The design limits what they find when they do.
@@ -107,8 +110,8 @@ shared cache, or never finish.
   - `T4b` The same test passes after a reboot and after Docker restarts. Docker rewrites firewall
     rules, so this is where it would silently break.
   - `T4c` A public hostname that resolves to a private address is still blocked.
-- **To verify in phase 1:** that host firewall rules catch gVisor traffic. gVisor has its own network
-  stack and its docs do not say. `T4a` settles it.
+- **Verified in phase 1:** host firewall rules do catch gVisor traffic. Without them, an app under
+  gVisor reached every blocked address in `T4a`. gVisor alone does not protect the network.
 
 ### T5. Leaked environment variables
 
