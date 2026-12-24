@@ -2,6 +2,9 @@
 # steps while builds still share this machine. docker0 is the default bridge; Docker names all
 # others br-*, and they are covered so that no container can end up outside these rules.
 #
+# Known gap: "ADD http://..." in a Dockerfile is downloaded by Docker itself, not by a container, so
+# it is not covered. See T4 in docs/THREAT_MODEL.md. Build only repos you trust until it is closed.
+#
 # This is a separate table on purpose. Docker rewrites its own rules whenever it restarts, but it
 # never touches this one, and a drop here is final whatever Docker's rules say.
 
