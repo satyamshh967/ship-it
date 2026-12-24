@@ -254,6 +254,15 @@ func checkFirewall(t *testing.T) {
 		assertAccess(t, probe(t, options, "good.test:80", "sneaky.test:80"), []string{"good.test:80"}, []string{"sneaky.test:80"})
 	})
 
+	t.Run("T4a: container on another Docker network", func(t *testing.T) {
+		t.Parallel()
+		run(t, "docker", "network", "create", "shipit-test-net")
+		defer func() { _ = exec.Command("docker", "network", "rm", "shipit-test-net").Run() }()
+		blocked := []string{privateAddrs[0] + ":80", internet + ":25"}
+		got := probe(t, []string{"--network", "shipit-test-net"}, append(blocked, internet+":80")...)
+		assertAccess(t, got, []string{internet + ":80"}, blocked)
+	})
+
 	t.Run("T3a: another app", func(t *testing.T) {
 		t.Parallel()
 		id := container(t, []string{"-d"}, "listen", "8080")
