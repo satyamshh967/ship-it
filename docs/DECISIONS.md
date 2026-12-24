@@ -96,3 +96,23 @@ Phase 0 decisions, approved on 2026-12-24. D1 to D3 change the original brief.
   apps need to reach databases and APIs we cannot list in advance.
 - **At 100x:** the limit on new connections is per container, so a busy but honest app would hit it.
   It would have to become a per-app setting.
+
+## D10. One Caddy file per app, and Docker labels as the only state (phase 1)
+
+- **Choice:** a deploy writes `/etc/caddy/apps/NAME.caddy` and reloads Caddy. Which containers belong to
+  an app is read from Docker labels.
+- **Alternatives:** Caddy's admin API; a database from the start.
+- **Why:** both survive a reboot without extra work, and an operator can see the whole state with `ls` and
+  `docker ps`. PostgreSQL arrives in phase 2, when there is a queue to store.
+- **Trade-off:** every deploy reloads Caddy, which closes other apps' WebSockets. The phase 3 router
+  removes that (D2).
+- **At 100x:** one deploy at a time per machine becomes the bottleneck first.
+
+## D11. Strict containers, even though some images will not run (phase 1)
+
+- **Choice:** always run as user 10001 with a read-only filesystem, and refuse images with a `VOLUME`.
+- **Alternatives:** respect the image's own user; allow root, since gVisor contains it.
+- **Why:** each limit is a layer that still holds if gVisor has a bug. Loosening a rule later is easy;
+  tightening it would break apps that are already live.
+- **Trade-off:** stock images that expect root fail. The error message lists the rules.
+- **At 100x:** this would be the top support question. Phase 5 builds images that follow the rules.

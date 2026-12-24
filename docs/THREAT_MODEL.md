@@ -2,9 +2,10 @@
 
 Each control lists the phase that builds it. A phase is not finished until its tests pass.
 
-Status on 2026-12-24: **only network isolation is built.** Passing in CI: `T3a`, `T4a` (apps), `T4c`,
-`T8a` (apps), `T8b`, and `T4b` for Docker restarts but not yet for a reboot. Everything else below is
-still a design.
+Status on 2026-12-24: **the app sandbox and network isolation are built.** Passing in CI: `T2a`, `T2b`,
+`T2c`, `T3a`, `T4a` (apps), `T4c`, `T8a` (apps), `T8b`, and `T4b` for Docker restarts but not yet for a
+reboot. CPU and memory limits are set, but `T6a` has not been run. `T4d` is an **open hole**. Everything
+else below is still a design.
 
 ShipIt runs code written by strangers. We assume every build and every app is hostile, and that
 one of them will eventually break out of its container. The design limits what they find when they do.
@@ -68,7 +69,7 @@ shared cache, or never finish.
 - **Controls (phase 1, tightened in phase 3)**
   - gVisor (`runsc`) for every app. The agent refuses to start a container under any other runtime.
   - Non-root user, all capabilities dropped, `no-new-privileges`, read-only root filesystem with a
-    size-limited `/tmp`, no host mounts, never the Docker socket, limits on memory, CPU and processes.
+    size-limited `/tmp`, no host mounts, no image `VOLUME`s (they are unlimited host storage), never the Docker socket, limits on memory, CPU and processes.
   - Automatic security updates; gVisor updated monthly.
 - **Tests**
   - `T2a` From inside an app, the kernel seen is gVisor's and not the host's.
@@ -110,6 +111,11 @@ shared cache, or never finish.
   - `T4b` The same test passes after a reboot and after Docker restarts. Docker rewrites firewall
     rules, so this is where it would silently break.
   - `T4c` A public hostname that resolves to a private address is still blocked.
+  - `T4d` `ADD http://...` in a Dockerfile cannot reach any of these addresses either.
+- **Open hole, to close in phase 2:** `T4d` fails today. Docker downloads `ADD` addresses itself, outside
+  the container, so the firewall does not see it. In a trial on 2026-12-24, a build read a file served
+  only on the machine's own `127.0.0.1`. On a cloud server it could read the metadata address. The
+  phase 2 builder runs entirely inside a filtered network. Until then, build only trusted repos.
 - **Verified in phase 1:** host firewall rules do catch gVisor traffic. Without them, an app under
   gVisor reached every blocked address in `T4a`. gVisor alone does not protect the network.
 
